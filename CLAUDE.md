@@ -43,3 +43,7 @@ plus what only an app can do. README.md says what it does in plain words. The si
 - Dec 21, 2026: repo made (owner), shell written: web view in app mode with the user agent mark, bridge (files to the
   share sheet, outside links), camera/microphone, Android file chooser, Back, offline page, Google sign-in note. Not
   yet: icons, start screen, notifications, links that open the app, signing.
+- Dec 21, 2026: platform settings: name LNDL under the icon; IDs com.lndlstats.app (Android applicationId, the namespace stays
+  com.lndlstats.lndl; iPhone bundle id); Android permissions (internet, camera, microphone) and link queries (https, Custom Tabs);
+  iPhone texts for camera, microphone and photos, ITSAppUsesNonExemptEncryption false; start backgrounds #0F1115 (the site's own
+  background color, values/colors.xml lndl_page and the launch storyboard). The icons are still Flutter's: the site's icon next.

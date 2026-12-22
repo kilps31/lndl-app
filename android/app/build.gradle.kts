@@ -15,8 +15,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.lndlstats.lndl"
+        // The store ID. If Google Play already has the older app (org.colebox.magic), use that here instead, so this is an update of it.
+        applicationId = "com.lndlstats.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
