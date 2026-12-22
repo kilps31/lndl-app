@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -49,11 +49,16 @@ class LndlApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // The plain widgets app (no Material: the app draws nothing of its own, the site draws everything).
+    return WidgetsApp(
       title: 'LNDL',
+      color: pageColor,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: pageColor),
       home: const SitePage(),
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+      ),
     );
   }
 }
@@ -181,7 +186,7 @@ class _SitePageState extends State<SitePage> {
         } else {
           await _openOutside(link.url, target == LinkTarget.external ? LaunchMode.externalApplication : LaunchMode.inAppBrowserView);
         }
-      case Retry _:
+      case TryAgain _:
         await _web.loadRequest(_lastPage);
       case null:
         return;
@@ -243,9 +248,9 @@ class _SitePageState extends State<SitePage> {
           await SystemNavigator.pop();
         }
       },
-      child: Scaffold(
-        backgroundColor: pageColor,
-        body: SafeArea(child: WebViewWidget(controller: _web)),
+      child: ColoredBox(
+        color: pageColor,
+        child: SafeArea(child: WebViewWidget(controller: _web)),
       ),
     );
   }

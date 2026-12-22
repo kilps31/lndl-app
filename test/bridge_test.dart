@@ -18,7 +18,7 @@ void main() {
     final link = BridgeMessage.parse(jsonEncode({'type': 'open', 'url': 'https://scryfall.com/card/mh2/1'}));
     expect(link, isA<OpenLink>());
     expect((link as OpenLink).url.host, 'scryfall.com');
-    expect(BridgeMessage.parse('{"type":"retry"}'), isA<Retry>());
+    expect(BridgeMessage.parse('{"type":"retry"}'), isA<TryAgain>());
   });
 
   test('anything else is ignored', () {

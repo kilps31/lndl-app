@@ -33,7 +33,7 @@ sealed class BridgeMessage {
         final uri = url is String ? Uri.tryParse(url) : null;
         return uri == null || !uri.hasScheme ? null : OpenLink(uri);
       case 'retry':
-        return const Retry();
+        return const TryAgain();
     }
     return null;
   }
@@ -51,8 +51,9 @@ class OpenLink extends BridgeMessage {
   final Uri url;
 }
 
-class Retry extends BridgeMessage {
-  const Retry();
+/// Try again (the offline page's button, or the phone coming back online).
+class TryAgain extends BridgeMessage {
+  const TryAgain();
 }
 
 /// A file name the phone accepts: no folder marks or other odd characters, never empty, at most 120 characters
