@@ -9,10 +9,19 @@ environment:
 # The plugins (web view, links, sharing, files, permissions) are added by the one-time Bootstrap job with
 # `flutter pub add`, so they start at their newest versions. pubspec.lock is kept in the repo.
 dependencies:
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  path_provider: ^2.1.7
+  permission_handler: ^13.1.1
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
