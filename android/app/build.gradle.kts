@@ -31,11 +31,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Google Play: release builds are signed with the owner's upload key. The Release job (.github/workflows/release.yml) writes
+    // the key from the GitHub secrets to a file and names it in LNDL_UPLOAD_STORE, with its password in LNDL_UPLOAD_PASSWORD
+    // (one password: keytool's usual PKCS12 key file has one for the file and the key). Without them (a build on a computer, or
+    // the Build job) a release build is signed with the debug key, so `flutter run --release` still works; Play refuses those.
+    val uploadStore = System.getenv("LNDL_UPLOAD_STORE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        create("upload") {
+            if (uploadStore != null) {
+                storeFile = file(uploadStore)
+                storePassword = System.getenv("LNDL_UPLOAD_PASSWORD")
+                keyAlias = System.getenv("LNDL_UPLOAD_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
+                keyPassword = System.getenv("LNDL_UPLOAD_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadStore != null) "upload" else "debug")
         }
     }
 }

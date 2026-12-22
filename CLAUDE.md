@@ -64,3 +64,11 @@ plus what only an app can do. README.md says what it does in plain words. The si
   `home`: `onGenerateInitialRoutes` always gives the one screen (a non-"/" first route made `defaultGenerateInitialRoutes` report
   an error), `onGenerateRoute` only "/". The site side: /.well-known/apple-app-site-association from APPLE_TEAM_ID (+ IOS_BUNDLE_ID),
   assetlinks' default package now com.lndlstats.app (site commit, waits for a push like the rest).
+- Dec 21, 2026 (owner on Google Play step 4, the upload key): `.github/workflows/release.yml` (workflow_dispatch only; input `practice`
+  = a throwaway PKCS12 key made with keytool, nothing kept): secrets `ANDROID_UPLOAD_KEYSTORE` (base64 of the .jks) + `ANDROID_UPLOAD_PASSWORD`
+  → $RUNNER_TEMP/upload.jks, alias read from the file (keytool -list), env LNDL_UPLOAD_STORE / LNDL_UPLOAD_PASSWORD / LNDL_UPLOAD_ALIAS
+  → android/app/build.gradle.kts signingConfigs "upload" (release uses it when LNDL_UPLOAD_STORE is set, else the debug key, so local
+  release builds still work). `flutter build appbundle --release --build-number=<minutes since 2026-01-01 UTC>` (always increasing);
+  the job checks the bundle's signer against the key (keytool -printcert -jarfile) and writes the key's SHA-256 in the run summary;
+  artifact `lndl-android-release` (30 days). The owner's steps to make the key are in README › Secrets. No Play upload by API yet
+  (the first upload is by hand in Play Console anyway; later a service account key would let a job upload).

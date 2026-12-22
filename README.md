@@ -66,6 +66,11 @@ which the site shows as its usual message line.
 - **Build** (GitHub Actions, every push): checks the code (`flutter analyze`), runs the tests, builds the Android app
   (kept 14 days as a download under the run's Artifacts) and the iPhone app (without signing for now). Free for a
   public repo.
+- **Release** (started by hand: Actions › Release › Run workflow): builds the app for Google Play, an App Bundle (`.aab`)
+  signed with the owner's upload key, kept 30 days as a download under the run's Artifacts (`lndl-android-release`).
+  Each bundle's version code is the minutes since 2026 began, so every build is newer than the last, as Play needs. The
+  run's summary shows the upload key's SHA-256 fingerprint. **Practice** (a tick box when starting it) uses a throwaway
+  key instead, to check that the release build works; it keeps nothing.
 - **Bootstrap (one time)**: made the Android and iPhone folders with `flutter create` and added the plugins at their
   newest versions. Don't run it again.
 - **On a computer with Flutter:** `flutter test`, `flutter run`. To point a test build at a test copy of the site:
@@ -79,7 +84,25 @@ that case Android keeps that package, so the app is an update of it.
 ## Secrets
 
 Signing keys, Apple certificates and Firebase's files are **never** in this repo. They go in GitHub › Settings › Secrets
-and variables › Actions, set by the owner. Their names will be listed here as they're added.
+and variables › Actions, set by the owner:
+
+- `ANDROID_UPLOAD_KEYSTORE`: the Google Play upload key file, as base64 text.
+- `ANDROID_UPLOAD_PASSWORD`: its password.
+
+### Making the upload key (Windows, once)
+
+Google Play keeps the key that signs the app for phones (Play App Signing); you sign what you upload with your own
+**upload key**. Keep the file and its password somewhere safe (a password manager), never in this repo or a chat. If it's
+ever lost, Google can switch you to a new upload key (Play Console › App integrity).
+
+1. In PowerShell, make the key (answer its questions; your name is enough, the rest can be left blank; then `yes`):
+   `keytool -genkeypair -v -keystore "$env:USERPROFILE\lndl-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+   It asks for one password, twice. If `keytool` isn't found, install Java first (`winget install Microsoft.OpenJDK.21`)
+   and open a new PowerShell window.
+2. Copy the file as text: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\lndl-upload.jks")) | Set-Clipboard`
+3. On GitHub (this repo › Settings › Secrets and variables › Actions › New repository secret), add
+   `ANDROID_UPLOAD_KEYSTORE` (paste) and `ANDROID_UPLOAD_PASSWORD` (the password).
+4. Run Actions › Release. Its summary says whether the key and password worked.
 
 ## Still to do
 
