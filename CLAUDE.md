@@ -47,3 +47,8 @@ plus what only an app can do. README.md says what it does in plain words. The si
   com.lndlstats.lndl; iPhone bundle id); Android permissions (internet, camera, microphone) and link queries (https, Custom Tabs);
   iPhone texts for camera, microphone and photos, ITSAppUsesNonExemptEncryption false; start backgrounds #0F1115 (the site's own
   background color, values/colors.xml lndl_page and the launch storyboard). The icons are still Flutter's: the site's icon next.
+- Dec 21, 2026: Build green (analyze, tests, Android debug APK, iPhone build without signing). Learned on the way: Flutter 3.50
+  marks package:flutter/material.dart as leaving the core (deprecated, and `flutter analyze` fails on it), so the app is a plain
+  `WidgetsApp` with no Material; flutter_test has its own `Retry` (the bridge's class is `TryAgain`); permission_handler_android
+  needs compileSdk 37 (`maxOf(flutter.compileSdkVersion, 37)` in android/app/build.gradle.kts). Bot pushes (the Bootstrap job's)
+  don't start the Build job: push something yourself to check them.
