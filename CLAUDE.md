@@ -75,3 +75,6 @@ plus what only an app can do. README.md says what it does in plain words. The si
 - Dec 21, 2026 (owner picked B of three mockups): Google Play's feature graphic, `store/feature-graphic-1024x500.png` (24-bit, no
   transparency): the dragon's laser cuts a giant LNDL. `store/feature-graphic.html` is its source (open at 1024 x 500; fonts from
   jsDelivr). Play's store listing also holds the texts and the icon (draft); phone screenshots are still to come.
+- Dec 21, 2026 (owner: "Okay to add all 6"): `store/phone/` = Play's six phone screenshots, taken by Playwright (360 x 640 at 3x, the
+  app's user agent mark) from a local copy of the site with a made-up league of six; no card art, "Back to top" hidden, mana
+  symbols from the npm package mana-font (the cloud can't reach Scryfall).
