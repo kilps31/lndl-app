@@ -52,6 +52,13 @@ android {
             signingConfig = signingConfigs.getByName(if (uploadStore != null) "upload" else "debug")
         }
     }
+
+    // Android's lint check before a release build ("lint vital") crashes inside the web view plugin (Dec 2026, Flutter 3.50: a
+    // NoSuchMethodError in lint's own Java parser while it reads webview_flutter_android's AndroidWebkitLibrary.g.kt; a bug in
+    // lint, not in the code). The app's own Android code is Flutter's template, so release builds skip that check.
+    lint {
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {
