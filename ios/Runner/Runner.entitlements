@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- lndlstats.com links open the app (applinks), and the phone offers saved lndlstats.com passwords in the app's sign-in
+	     form (webcredentials). The iPhone checks the site's /.well-known/apple-app-site-association first (APPLE_TEAM_ID on the
+	     site). Signing needs the Associated Domains capability turned on for com.lndlstats.app in the Apple Developer account. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:lndlstats.com</string>
+		<string>webcredentials:lndlstats.com</string>
+	</array>
+</dict>
+</plist>

@@ -18,6 +18,20 @@ for the app is the Modern League project's `flutter-app-plan-2026-12-21` documen
   phone's share sheet: save to Files, send it, print it. A web view inside an app doesn't download files by itself.
 - **Links that leave the site** (Scryfall, stores, Discord…) open in a browser sheet over the app; one tap comes back.
   Email, phone and authenticator links (two-step sign-in) open in their own apps.
+- **Links to the site open the app.** A lndlstats.com link in an email, Discord or a text (a match, a deck, a table, an
+  invite, a password reset) opens that page in the app, whether the app was running or not. Every link the site makes
+  is to its one page, `/`, with a `?` or `#` part, so only those open the app: the site's other addresses (`/api/…`,
+  `/privacy`, downloads) stay in the browser. The phone checks with the site first, so only this app can take them:
+  - **Android** reads the site's `/.well-known/assetlinks.json`, which names the app's package and its signing key's
+    fingerprint (`ANDROID_CERT_SHA256` in Render: the owner adds it from Play Console › App integrity once the app is
+    there). Until then the link opens in the browser (Android 11 and older ask which app should open it).
+  - **iPhones** read the site's `/.well-known/apple-app-site-association`, made from `APPLE_TEAM_ID` in Render (the
+    owner adds it from the Apple Developer account's Membership details). The same file lets an iPhone offer the
+    person's saved lndlstats.com passwords in the app's sign-in form. Signing the app needs the Associated Domains
+    capability turned on for `com.lndlstats.app` in the Apple Developer account.
+- **The site's icon:** the same dragon as the site's installable web app. iPhones and old Android phones use the
+  site's `icon.svg`; Android 8 and later use its maskable icon (the same picture with room for round and rounded-square
+  masks). Made by `tool/make_icons.py`.
 - **Camera and microphone** for the card scanner, Help train and the Virtual Tables. On Android the app asks the phone
   first; on iPhones the phone asks the person itself.
 - **Choosing files** for upload buttons (Android; iPhones show their own chooser).
@@ -32,10 +46,13 @@ for the app is the Modern League project's `flutter-app-plan-2026-12-21` documen
 ## The code
 
 - `lib/main.dart`: the app: the web view, its settings, files, permissions, Back.
-- `lib/links.dart`: where each link opens, and which failed loads mean "no connection".
+- `lib/links.dart`: where each link opens, which failed loads mean "no connection", and the links that open the app
+  (`openedLink`, `LinkCatcher`: Flutter hands such a link over as a "route"; the app has one screen, so the page loads it).
 - `lib/bridge.dart`: what the page and the app say to each other, and the small script the app runs in every page.
 - `assets/offline.html`, `assets/icon-192.png`: the offline page.
-- `test/`: tests for the link rules, the messages and the offline page.
+- `tool/make_icons.py`: makes every icon from the site's icon (see its notes).
+- `test/`: tests for the link rules, the links that open the app, the messages, the offline page, the phone settings
+  for links, and the icons' sizes (and no transparency on iPhones).
 
 ## How the page and the app talk
 
@@ -67,6 +84,7 @@ and variables › Actions, set by the owner. Their names will be listed here as 
 ## Still to do
 
 - **The owner's steps:** Apple Developer Program, Google Play Console, a Firebase project.
-- **On the phone:** icons and the start screen (mockup first), phone notifications (Firebase), and links that open the
-  app (an Apple file on the site; Android's already exists).
+- **On the phone:** the start screen (mockup first) and phone notifications (Firebase).
+- **For links to open the app:** `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` in Render once the store accounts exist
+  (see above). Nothing else is needed in the app.
 - **The stores:** listings, the reviewer account, and the store rules in the plan (report and block, community rules).

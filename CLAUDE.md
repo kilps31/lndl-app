@@ -52,3 +52,15 @@ plus what only an app can do. README.md says what it does in plain words. The si
   `WidgetsApp` with no Material; flutter_test has its own `Retry` (the bridge's class is `TryAgain`); permission_handler_android
   needs compileSdk 37 (`maxOf(flutter.compileSdkVersion, 37)` in android/app/build.gradle.kts). Bot pushes (the Bootstrap job's)
   don't start the Build job: push something yourself to check them.
+- Dec 21, 2026 (owner: "Start" on the icon and the links): the site's icon on the app (`tool/make_icons.py`: iPhone set and Android
+  legacy squares from icon.svg drawn by Chromium at 1024 (identical to the site's own PNGs), Android 8+ adaptive icon = the site's
+  icon-maskable-512.png in the middle 72 of a 108 dp layer, the background run continued to the edges; no alpha anywhere). Links
+  that open the app: Android intent filter (autoVerify, https://lndlstats.com, path "/" only: every link the site makes is /?… or
+  /#…), iPhone Runner.entitlements (applinks + webcredentials for lndlstats.com, CODE_SIGN_ENTITLEMENTS in the Runner target's three
+  builds), FlutterDeepLinkingEnabled / flutter_deeplinking_enabled on. Flutter hands a link over as a route: `LinkCatcher`
+  (lib/links.dart) is added as an observer BEFORE runApp so it answers every pushRouteInformation (WidgetsApp would otherwise
+  pushNamed it and fail), `openedLink()` turns it into the site's page in app mode (on `siteAddress`), the page loads it; the cold
+  start link is Android's first route (`startLink(defaultRouteName)`), iPhones push it after the first frame. WidgetsApp has no
+  `home`: `onGenerateInitialRoutes` always gives the one screen (a non-"/" first route made `defaultGenerateInitialRoutes` report
+  an error), `onGenerateRoute` only "/". The site side: /.well-known/apple-app-site-association from APPLE_TEAM_ID (+ IOS_BUNDLE_ID),
+  assetlinks' default package now com.lndlstats.app (site commit, waits for a push like the rest).

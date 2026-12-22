@@ -1,6 +1,8 @@
 // Laser Ninja Dragon Leagues as a phone app: the site (lndlstats.com) in app mode, inside the phone's own web view,
 // plus what only an app can do: saving files through the share sheet, the camera for the card scanner and tables,
-// links that leave the site in a browser sheet, Android's Back button, and an offline page. See README.md.
+// links that leave the site in a browser sheet, lndlstats.com links that open the app, Android's Back button, and an offline
+// page. See README.md.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,27 +40,37 @@ String appMark() => 'LNDLApp/${platformName()}';
 const String googleNote = "Google's sign-in page doesn't work inside apps. Sign in with your username and password. "
     'If you only ever signed in with Google, add a password first on the website: Account → Set a password.';
 
+/// lndlstats.com links that open the app (from emails, Discord and texts). See LinkCatcher in links.dart.
+final LinkCatcher linkCatcher = LinkCatcher(site: siteAddress, platform: platformName());
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding.instance.addObserver(linkCatcher);   // before runApp: asked before the app's navigator
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(const LndlApp());
 }
 
 class LndlApp extends StatelessWidget {
-  const LndlApp({super.key});
+  const LndlApp({super.key, this.page = const SitePage()});
+
+  /// The one screen. Tests put a stand-in here (the real one needs a phone's web view).
+  final Widget page;
 
   @override
   Widget build(BuildContext context) {
-    // The plain widgets app (no Material: the app draws nothing of its own, the site draws everything).
+    // The plain widgets app (no Material: the app draws nothing of its own, the site draws everything). It has one screen.
+    // A link that opened the app is not a screen of its own: LinkCatcher hands it to the page, and the navigator starts with
+    // the one screen whatever "route" Android started the app with.
+    Route<void> screen(RouteSettings settings) => PageRouteBuilder<void>(
+          settings: settings,
+          pageBuilder: (context, animation, secondaryAnimation) => page,
+        );
     return WidgetsApp(
       title: 'LNDL',
       color: pageColor,
       debugShowCheckedModeBanner: false,
-      home: const SitePage(),
-      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder<T>(
-        settings: settings,
-        pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-      ),
+      onGenerateInitialRoutes: (_) => <Route<dynamic>>[screen(const RouteSettings(name: Navigator.defaultRouteName))],
+      onGenerateRoute: (settings) => settings.name == Navigator.defaultRouteName ? screen(settings) : null,
     );
   }
 }
@@ -75,14 +87,25 @@ class _SitePageState extends State<SitePage> {
   final Links _links = Links();
   Uri _lastPage = startUri();
 
+  /// True once the web view is marked as the app's and has been told what to open first.
+  bool _ready = false;
+
   @override
   void initState() {
     super.initState();
     _web = _makeWebView();
+    linkCatcher.onLink = _openLink;
     _start();
   }
 
-  /// Marks the web view as the app's (see [appMark]), then opens the site.
+  @override
+  void dispose() {
+    if (linkCatcher.onLink == _openLink) linkCatcher.onLink = null;
+    super.dispose();
+  }
+
+  /// Marks the web view as the app's (see [appMark]), then opens the site: the link that opened the app, if one did
+  /// (Android hands it over as the app's first route; on iPhones it comes a moment later, see [_openLink]), else the start page.
   Future<void> _start() async {
     String? agent;
     try {
@@ -96,7 +119,21 @@ class _SitePageState extends State<SitePage> {
             ? 'Mozilla/5.0 (iPhone; CPU iPhone OS like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
             : 'Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Chrome Mobile Safari/537.36';
     await _web.setUserAgent('$base ${appMark()}');
-    await _web.loadRequest(_lastPage);
+    final first = linkCatcher.waiting ?? linkCatcher.startLink(WidgetsBinding.instance.platformDispatcher.defaultRouteName) ?? startUri();
+    linkCatcher.waiting = null;
+    _ready = true;
+    _lastPage = first;
+    await _web.loadRequest(first);
+  }
+
+  /// A link to lndlstats.com that opened the app while it was running (or just after it started, on iPhones): the page goes there.
+  void _openLink(Uri link) {
+    if (!_ready) {
+      linkCatcher.waiting = link;
+      return;
+    }
+    _lastPage = link;
+    unawaited(_web.loadRequest(link));
   }
 
   WebViewController _makeWebView() {

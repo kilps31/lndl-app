@@ -31,6 +31,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- lndlstats.com links open the app (emails, Discord, texts): every link the site makes is to its one page, "/",
+                 with a ? or # part, so the site's other addresses (/api/…, /privacy, downloads) stay in the browser. Android
+                 checks the site's /.well-known/assetlinks.json first (ANDROID_CERT_SHA256 on the site), so only this app,
+                 signed with its own key, can take them. Flutter hands the link to the app as a route (lib/links.dart). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="lndlstats.com" android:path="/"/>
+            </intent-filter>
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
