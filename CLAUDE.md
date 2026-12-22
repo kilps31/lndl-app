@@ -72,3 +72,6 @@ plus what only an app can do. README.md says what it does in plain words. The si
   the job checks the bundle's signer against the key (keytool -printcert -jarfile) and writes the key's SHA-256 in the run summary;
   artifact `lndl-android-release` (30 days). The owner's steps to make the key are in README › Secrets. No Play upload by API yet
   (the first upload is by hand in Play Console anyway; later a service account key would let a job upload).
+- Dec 21, 2026 (owner picked B of three mockups): Google Play's feature graphic, `store/feature-graphic-1024x500.png` (24-bit, no
+  transparency): the dragon's laser cuts a giant LNDL. `store/feature-graphic.html` is its source (open at 1024 x 500; fonts from
+  jsDelivr). Play's store listing also holds the texts and the icon (draft); phone screenshots are still to come.
