@@ -51,6 +51,9 @@ for the app is the Modern League project's `flutter-app-plan-2026-12-21` documen
 - `lib/bridge.dart`: what the page and the app say to each other, and the small script the app runs in every page.
 - `assets/offline.html`, `assets/icon-192.png`: the offline page.
 - `tool/make_icons.py`: makes every icon from the site's icon (see its notes).
+- `store/`: pictures for the store listings. `play-icon-512.png` is Google Play's 512 × 512 icon (the site's `icon.svg`
+  drawn by Chromium, 32-bit PNG). The listing's texts and form answers are in the Modern League project's doc
+  "LNDL on Google Play: listing and forms".
 - `test/`: tests for the link rules, the links that open the app, the messages, the offline page, the phone settings
   for links, and the icons' sizes (and no transparency on iPhones).
 
