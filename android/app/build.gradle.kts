@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.lndlstats.lndl"
-    compileSdk = flutter.compileSdkVersion
+    // the camera permission plugin (permission_handler) builds against Android 37 or later; this changes only what the app is
+    // built with, not which phones it runs on (minSdk) or how it behaves (targetSdk)
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
