@@ -1,0 +1,45 @@
+# LNDL app: notes for Claude Code
+
+The Laser Ninja Dragon Leagues phone app (Flutter): the site, lndlstats.com, in app mode inside the phone's web view,
+plus what only an app can do. README.md says what it does in plain words. The site is kilps31/laser-ninja-dragon-league
+(its CLAUDE.md has the site's own notes). The plan is the Modern League project's `flutter-app-plan-2026-12-21`.
+
+## Rules from the owner (the same as the site's)
+
+- **No layout or color changes without approval.** Anything people see that the site doesn't already show gets a mockup
+  first and the owner's yes: the start screen, the offline page (now the site's own), notification choices, any native
+  screen.
+- **Never type API keys, passwords or secrets** into files, commits or forms. Signing keys, Apple certificates and
+  Firebase files are GitHub Actions secrets, set by the owner.
+- Write user-facing text in plain, friendly words, in American spelling; no jargon in the UI.
+- Every change: update README.md, check it (the Build job must pass), then commit. End commit messages with the
+  attribution lines the session gives you.
+- **Pushing:** the owner allowed pushing to this repo without asking (Dec 21). It never touches the live site. Changes
+  to the site repo still follow its batch rule: commit locally, push only when the owner says so.
+
+## How the app and the site fit together
+
+- App mode: the first page is `/?app=android|ios`. Every request carries `LNDLApp/<platform>` at the end of the user
+  agent (set in `_start()`). The site reads both. Its page keeps `IN_APP`, and its server treats an app request as never
+  allowed to order proxies and refuses the Proxy shop's routes. **The Proxy shop must never show in the app** (owner,
+  Dec 21; Google Play doesn't allow apps that sell or promote counterfeit goods).
+- Bridge: the `LNDLApp` channel (`lib/bridge.dart`): save / open / retry. `bridgeScript` runs after each page load. It
+  catches `a[download]` clicks (the site's `saveFile()` makes one) and links or windows that leave the site.
+  `window.lndlAppSays(text)` is the site's hook for the app's notes.
+- Links (`lib/links.dart`): the site's hosts (and the old ones that forward) stay in the app. Mana Pool's sign-in stays
+  in the app while "Link your Mana Pool account" runs. Google's sign-in is stopped (Google refuses it in web views).
+  Everything else opens in a browser sheet.
+
+## Building and testing
+
+- The cloud workspace can't download Flutter (storage.googleapis.com and pub.dev are blocked there). Checks run in
+  GitHub Actions (`.github/workflows/build.yml`): analyze, tests, Android debug build, iPhone build without signing. Read
+  the runs with `gh run list` / `gh run view --log-failed`.
+- `flutter analyze` fails on infos too, so keep the code lint-clean (flutter_lints + prefer_single_quotes).
+- Plugins were added at their newest versions by the one-time Bootstrap job; `pubspec.lock` is in the repo.
+
+## Notes
+
+- Dec 21, 2026: repo made (owner), shell written: web view in app mode with the user agent mark, bridge (files to the
+  share sheet, outside links), camera/microphone, Android file chooser, Back, offline page, Google sign-in note. Not
+  yet: icons, start screen, notifications, links that open the app, signing.

@@ -1,0 +1,22 @@
+name: lndl
+description: "Laser Ninja Dragon Leagues: the league site as a phone app."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+# The plugins (web view, links, sharing, files, permissions) are added by the one-time Bootstrap job with
+# `flutter pub add`, so they start at their newest versions. pubspec.lock is kept in the repo.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

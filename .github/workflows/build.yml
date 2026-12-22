@@ -1,0 +1,71 @@
+# Every push: checks the code, runs the tests, and builds the Android app (Linux) and the iPhone app (macOS,
+# without signing). The Android build is kept as a download for 14 days (Actions › the run › Artifacts).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - id: ready
+        run: echo "ok=$([ -d android ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - if: steps.ready.outputs.ok != '1'
+        run: echo "No android folder yet. Run the Bootstrap job (Actions tab) first."
+      - if: steps.ready.outputs.ok == '1'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: steps.ready.outputs.ok == '1'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: steps.ready.outputs.ok == '1'
+        run: flutter pub get
+      - if: steps.ready.outputs.ok == '1'
+        name: Check the code
+        run: flutter analyze
+      - if: steps.ready.outputs.ok == '1'
+        name: Tests
+        run: flutter test
+      - if: steps.ready.outputs.ok == '1'
+        name: Build the Android app
+        run: flutter build apk --debug
+      - if: steps.ready.outputs.ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lndl-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - id: ready
+        run: echo "ok=$([ -d ios ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - if: steps.ready.outputs.ok != '1'
+        run: echo "No ios folder yet. Run the Bootstrap job (Actions tab) first."
+      - if: steps.ready.outputs.ok == '1'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: steps.ready.outputs.ok == '1'
+        run: flutter pub get
+      - if: steps.ready.outputs.ok == '1'
+        name: Build the iPhone app (no signing yet)
+        run: flutter build ios --debug --no-codesign

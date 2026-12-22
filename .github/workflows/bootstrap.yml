@@ -1,0 +1,41 @@
+# One time only: makes the Android and iPhone project folders with `flutter create` (the files this repo's code
+# doesn't have yet; nothing already here is overwritten), adds the plugins at their newest versions, and saves the
+# result to main. Run it from the Actions tab (or the API). Afterwards the folders are edited by hand like any file.
+name: Bootstrap (one time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter --version
+      - name: Make the Android and iPhone folders
+        run: |
+          if [ -d android ] || [ -d ios ]; then echo "The folders are already here: nothing to do."; exit 1; fi
+          flutter create --org com.lndlstats --project-name lndl --platforms android,ios --no-pub .
+      - name: Add the plugins (newest versions)
+        run: |
+          flutter pub add webview_flutter webview_flutter_android webview_flutter_wkwebview url_launcher share_plus path_provider permission_handler file_selector
+          flutter pub add --dev flutter_lints
+          flutter pub get
+      - name: Save the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Android and iPhone folders from flutter create; plugins added at their newest versions (Bootstrap job)"
+          git push
