@@ -78,3 +78,6 @@ plus what only an app can do. README.md says what it does in plain words. The si
 - Dec 21, 2026 (owner: "Okay to add all 6"): `store/phone/` = Play's six phone screenshots, taken by Playwright (360 x 640 at 3x, the
   app's user agent mark) from a local copy of the site with a made-up league of six; no card art, "Back to top" hidden, mana
   symbols from the npm package mana-font (the cloud can't reach Scryfall).
+- Dec 22, 2026 (owner): 1.0.0 (511530) promoted from Internal testing to Closed testing - Alpha (United States, email list "Alpha", feedback
+  support@lndlstats.com) and the first 14 changes sent to Google for review at 12:23 AM. The owner set `ANDROID_CERT_SHA256` in Render (Play's app
+  signing key); /.well-known/assetlinks.json answers with it. Next: 12+ testers on the Alpha list for 14 days, then the production application.
